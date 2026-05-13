@@ -112,8 +112,9 @@ router.get('/:accountId(\\d+)/message/:uid(\\d+)/attachment/:index(\\d+)', async
 
   try {
     const att = await imap.fetchAttachment(account, folder, uid, index);
+    const inline = req.query.inline === '1';
     res.setHeader('Content-Type', att.contentType || 'application/octet-stream');
-    res.setHeader('Content-Disposition', `attachment; filename="${encodeURIComponent(att.filename)}"`);
+    res.setHeader('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename="${encodeURIComponent(att.filename)}"`);
     res.send(att.content);
   } catch (err) {
     res.status(500).json({ error: err.message });

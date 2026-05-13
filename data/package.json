@@ -1,0 +1,27 @@
+{
+  "name": "neomail",
+  "version": "1.0.0",
+  "description": "Ultimate Web Mail Client — Dark Theme, Orange Neon, OIDC Auth",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "keywords": ["webmail", "email", "imap", "oidc"],
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "connect-sqlite3": "^0.9.15",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "imapflow": "^1.0.170",
+    "mailparser": "^3.7.2",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.16",
+    "passport": "^0.7.0",
+    "passport-openidconnect": "^0.1.2"
+  }
+}

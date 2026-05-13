@@ -74,6 +74,9 @@ const API = {
   attachmentUrl(accountId, uid, folder, index) {
     return `/api/mail/${accountId}/message/${uid}/attachment/${index}?folder=${encodeURIComponent(folder)}`;
   },
+  attachmentInlineUrl(accountId, uid, folder, index) {
+    return `/api/mail/${accountId}/message/${uid}/attachment/${index}?folder=${encodeURIComponent(folder)}&inline=1`;
+  },
   sendMail(accountId, formData) {
     return this.request(`/api/mail/${accountId}/send`, { method: 'POST', body: formData });
   },

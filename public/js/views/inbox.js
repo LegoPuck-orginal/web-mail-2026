@@ -398,11 +398,9 @@ const InboxView = {
         ${msg.attachments?.length ? `
           <div class="reader-attachments">
             <h4>${Icon('attachment', { size: 14 })} ${msg.attachments.length} Anhang${msg.attachments.length > 1 ? 'e' : ''}</h4>
-            ${msg.attachments.map((att) => `
-              <a class="attachment-item" href="${API.attachmentUrl(this.state.currentAccount.id, msg.uid, this.state.currentFolder, att.index)}" download="${this.esc(att.filename)}">
-                ${Icon(this.getFileIcon(att.filename), { size: 14 })} ${this.esc(att.filename)} <span style="color:var(--text-tertiary);font-size:var(--text-xs)">(${this.formatSize(att.size)})</span>
-              </a>
-            `).join('')}
+            <div class="attachment-grid">
+              ${msg.attachments.map((att) => this.renderAttachment(msg, att)).join('')}
+            </div>
           </div>
         ` : ''}
       </div>
@@ -424,6 +422,17 @@ const InboxView = {
       this.moveMsg(msg.uid, archive);
     });
     el.querySelector('#reader-delete')?.addEventListener('click', () => this.deleteMsg(msg.uid));
+
+    el.querySelectorAll('.attachment-preview').forEach((card) => {
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.attachment-preview-dl')) return;
+        const url = card.dataset.attUrl;
+        const name = card.dataset.attName;
+        const type = card.dataset.attType;
+        if (type === 'pdf') this.openPdfPreview(url, name);
+        else if (type === 'image') this.openImagePreview(url, name);
+      });
+    });
   },
 
   renderHtmlBody(bodyEl, html) {
@@ -613,6 +622,112 @@ const InboxView = {
       'ppt': 'document', 'pptx': 'document', 'odp': 'document'
     };
     return iconMap[ext] || 'attachment';
+  },
+
+  getFileExt(filename) {
+    if (!filename) return '';
+    return (filename.split('.').pop() || '').toLowerCase();
+  },
+
+  isPdf(filename, contentType) {
+    if (this.getFileExt(filename) === 'pdf') return true;
+    return (contentType || '').toLowerCase().includes('pdf');
+  },
+
+  isImage(filename, contentType) {
+    const imgExt = ['jpg','jpeg','png','gif','webp','svg','bmp'];
+    if (imgExt.includes(this.getFileExt(filename))) return true;
+    return (contentType || '').toLowerCase().startsWith('image/');
+  },
+
+  openPdfPreview(url, filename) {
+    const container = document.createElement('div');
+    container.innerHTML = `
+      <div class="pdf-viewer">
+        <iframe src="${url}" class="pdf-viewer-frame" title="${this.esc(filename)}"></iframe>
+        <div class="pdf-viewer-actions">
+          <a class="btn btn-primary" href="${url.replace('&inline=1','')}" download="${this.esc(filename)}">
+            ${Icon('download', { size: 14 })} Herunterladen
+          </a>
+        </div>
+      </div>
+    `;
+    Modal.show({
+      title: filename,
+      content: container,
+      hideCancel: true,
+      confirmText: 'Schließen',
+      onConfirm: () => {}
+    });
+  },
+
+  openImagePreview(url, filename) {
+    const container = document.createElement('div');
+    container.innerHTML = `
+      <div class="image-viewer">
+        <img src="${url}" alt="${this.esc(filename)}" class="image-viewer-img">
+        <div class="pdf-viewer-actions">
+          <a class="btn btn-primary" href="${url.replace('&inline=1','')}" download="${this.esc(filename)}">
+            ${Icon('download', { size: 14 })} Herunterladen
+          </a>
+        </div>
+      </div>
+    `;
+    Modal.show({
+      title: filename,
+      content: container,
+      hideCancel: true,
+      confirmText: 'Schließen',
+      onConfirm: () => {}
+    });
+  },
+
+  renderAttachment(msg, att) {
+    const dlUrl = API.attachmentUrl(this.state.currentAccount.id, msg.uid, this.state.currentFolder, att.index);
+    const inlineUrl = API.attachmentInlineUrl(this.state.currentAccount.id, msg.uid, this.state.currentFolder, att.index);
+    const name = this.esc(att.filename);
+    const size = this.formatSize(att.size);
+
+    if (this.isPdf(att.filename, att.contentType)) {
+      return `
+        <div class="attachment-preview attachment-preview-pdf" data-att-url="${inlineUrl}" data-att-name="${name}" data-att-type="pdf">
+          <div class="attachment-preview-thumb">
+            <iframe src="${inlineUrl}#toolbar=0&navpanes=0&view=FitH" class="attachment-preview-iframe" title="${name}" tabindex="-1"></iframe>
+            <div class="attachment-preview-overlay">${Icon('eye', { size: 18 })} Vorschau öffnen</div>
+          </div>
+          <div class="attachment-preview-meta">
+            ${Icon('pdf', { size: 14 })}
+            <span class="attachment-preview-name">${name}</span>
+            <span class="attachment-preview-size">(${size})</span>
+            <a class="attachment-preview-dl" href="${dlUrl}" download="${name}" title="Herunterladen" onclick="event.stopPropagation()">${Icon('download', { size: 14 })}</a>
+          </div>
+        </div>
+      `;
+    }
+
+    if (this.isImage(att.filename, att.contentType)) {
+      return `
+        <div class="attachment-preview attachment-preview-image" data-att-url="${inlineUrl}" data-att-name="${name}" data-att-type="image">
+          <div class="attachment-preview-thumb attachment-preview-thumb-img">
+            <img src="${inlineUrl}" alt="${name}" loading="lazy">
+            <div class="attachment-preview-overlay">${Icon('eye', { size: 18 })} Vorschau öffnen</div>
+          </div>
+          <div class="attachment-preview-meta">
+            ${Icon('image', { size: 14 })}
+            <span class="attachment-preview-name">${name}</span>
+            <span class="attachment-preview-size">(${size})</span>
+            <a class="attachment-preview-dl" href="${dlUrl}" download="${name}" title="Herunterladen" onclick="event.stopPropagation()">${Icon('download', { size: 14 })}</a>
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      <a class="attachment-item" href="${dlUrl}" download="${name}">
+        ${Icon(this.getFileIcon(att.filename), { size: 14 })} ${name}
+        <span style="color:var(--text-tertiary);font-size:var(--text-xs)">(${size})</span>
+      </a>
+    `;
   },
 
   getTimeAgo(date) {
