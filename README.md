@@ -1,0 +1,233 @@
+# 🦅 NeoMail — Ultimate Web Mail Client
+
+**Dark Theme • Orange Neon • OpenID Connect • IMAP/SMTP**
+
+A modern, beautiful web-based email client with dark theme, custom SVG icon system, OAuth authentication, and full IMAP/SMTP support.
+
+## ✨ Features
+
+### 📧 Email Management
+- **Full IMAP & SMTP Support** — Connect any email provider (Gmail, Outlook, custom servers)
+- **Auto-Discovery** — Automatically detect server settings from email address (Mozilla ISPDB + presets)
+- **TLS/STARTTLS Handling** — Intelligent port detection (465 = implicit TLS, 587 = STARTTLS)
+- **Folder Management** — Sync, navigate, and manage all IMAP folders
+- **Message Flags** — Mark as read/unread, star important emails
+- **Search & Filter** — Quick search across messages
+
+### 👀 Modern UI/UX
+- **Dark Theme** — Eye-friendly dark mode with orange neon accents
+- **Custom SVG Icons** — 30+ Lucide-style line icons + Falcon brand logo
+- **Responsive Design** — Works on desktop, tablet, and mobile
+- **Smooth Animations** — Pulsing unread indicators, hover effects, transitions
+- **Real-time Refresh** — Auto-refresh every 60s + instant updates on tab focus
+
+### 🔐 Security & Auth
+- **OpenID Connect (OIDC)** — Flexible OAuth authentication
+- **Session Management** — Secure cookie-based sessions
+- **Password Encryption** — Stored securely in database
+- **HTML Sanitization** — Defends against XSS in email content
+- **iframe Sandboxing** — Email content rendered in isolated sandboxes
+
+### 🎯 New Features (May 2026)
+- **Images in Emails** — Display inline images and img tags
+- **File Type Icons** — PDF, audio, video, document icons for attachments
+- **Mailbox Dashboard** — Summary view with statistics across all accounts
+- **Enhanced Email List** — Better UI with animations and visual polish
+- **Auto-Refresh** — Toast notifications when new emails arrive
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js >= 18
+- npm or yarn
+- (Optional) Git
+
+### Installation & Setup
+
+```bash
+# Clone and install
+git clone <repo>
+cd web-mail
+
+# Run installer (automated setup)
+./install.sh
+
+# Or manual setup
+npm install
+cp .env.example .env
+# Edit .env with your settings
+```
+
+The **install.sh** script will:
+- Check system dependencies
+- Auto-install Node.js if needed
+- Install npm dependencies
+- Configure `.env` with random secrets
+- Verify installation
+- Ask if you want to start the server
+
+### Starting the Server
+
+```bash
+# Recommended: Use start.sh (pretty + checks)
+./start.sh
+
+# Or direct npm
+npm run dev
+
+# Or production
+npm start
+```
+
+### Verification
+
+```bash
+# Check all files and features
+./verify.sh
+```
+
+## 📋 Configuration
+
+Edit `.env` file:
+
+```env
+# Server
+PORT=3000
+HOST=0.0.0.0
+
+# Auth (min. 32 chars)
+SESSION_SECRET=your-random-secret-here
+SETUP_KEY=your-setup-key-here
+
+# OIDC Callback (for deployment)
+BASE_URL=http://localhost:3000
+# For production: BASE_URL=https://mail.example.com
+```
+
+## 🔧 Setup Guide
+
+1. **Start Server** — `./start.sh` or `npm run dev`
+2. **Open Browser** — `http://localhost:3000`
+3. **Initial Setup** — Click "Ersteinrichtung" (Setup)
+4. **Add OIDC Provider** — Configure your OAuth provider
+5. **Login** — Use your OIDC credentials
+6. **Add Email Account** — Navigate to "E-Mail Konten"
+7. **Sync & Browse** — Your emails will sync automatically
+
+## 📁 Project Structure
+
+```
+neomail/
+├── server/              # Node.js backend
+│   ├── index.js        # Express app & routes
+│   ├── db.js           # SQLite database
+│   ├── auth.js         # OIDC authentication
+│   ├── imap.js         # IMAP client
+│   ├── smtp.js         # SMTP client
+│   ├── crypto.js       # Password encryption
+│   └── routes/         # API endpoints
+├── public/             # Frontend (static)
+│   ├── index.html      # Entry point
+│   ├── js/
+│   │   ├── app.js      # Router
+│   │   ├── icons.js    # SVG icon library
+│   │   ├── api.js      # API client
+│   │   ├── views/      # Page views
+│   │   └── components/ # Reusable UI components
+│   └── css/            # Styling
+├── install.sh          # Automated installer
+├── start.sh            # Pretty server starter
+├── verify.sh           # System verification
+└── package.json        # Dependencies
+```
+
+## 🎨 Customization
+
+### Change Colors
+Edit `public/css/theme.css`:
+```css
+:root {
+  --primary: #ff6b00;      /* Orange */
+  --bg-primary: #0a0a0f;   /* Dark background */
+  /* ... more variables */
+}
+```
+
+### Add OIDC Providers
+Use the Admin Panel (`/admin`):
+1. Go to "OIDC Provider" tab
+2. Add provider name, issuer, client ID, client secret
+3. (Optional) Add explicit auth/token/userinfo URLs
+4. Click save
+
+### Deploy to Production
+
+```bash
+# Set proper environment variables
+export PORT=80
+export HOST=0.0.0.0
+export BASE_URL=https://mail.example.com
+export SESSION_SECRET=$(openssl rand -hex 32)
+export SETUP_KEY=$(openssl rand -hex 8)
+
+# Run in production mode
+npm start
+```
+
+**Note:** Use a reverse proxy (nginx, caddy) for HTTPS and proper security.
+
+## 🔌 API Endpoints
+
+- `GET /auth/providers` — List active OIDC providers
+- `GET /auth/login/:providerId` — Initiate OIDC login
+- `GET /auth/callback/:providerId` — OIDC callback handler
+- `POST /api/setup` — Initial OIDC provider setup (needs SETUP_KEY)
+- `GET /api/me` — Current user info
+- `GET /api/accounts` — List email accounts
+- `POST /api/accounts` — Add email account
+- `GET /api/folders/:accountId` — List folders
+- `GET /api/messages/:accountId/:folder` — List messages
+- `GET /api/message/:accountId/:uid/:folder` — Get full message
+- `POST /api/send/:accountId` — Send email
+- `POST /api/reply/:accountId` — Reply to message
+
+## 🐛 Troubleshooting
+
+### Port already in use
+```bash
+./install.sh  # Auto-finds next free port
+# Or manually:
+PORT=3001 npm run dev
+```
+
+### Node.js not found
+```bash
+./install.sh  # Auto-installs Node.js
+# Or manually: https://nodejs.org
+```
+
+### Dependencies missing
+```bash
+npm install
+```
+
+### Check logs
+```bash
+cat .install.log  # Installation log
+# Server logs appear in terminal
+```
+
+## 📝 License
+
+MIT — Feel free to use, modify, and redistribute.
+
+## 🤝 Contributing
+
+Pull requests welcome! Please ensure:
+- Code follows existing style
+- Features are tested
+- No breaking changes to API
+
+---
+
+**Made with ❤️ for modern email.**
