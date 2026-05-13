@@ -210,4 +210,89 @@ router.delete('/:accountId(\\d+)/message/:uid(\\d+)', async (req, res) => {
   }
 });
 
+// ─── Bulk operations ─────────────────────────────────────────────────────
+router.post('/:accountId(\\d+)/bulk', async (req, res) => {
+  const account = getUserAccount(req.params.accountId, req.user.id);
+  if (!account) return res.status(404).json({ error: 'Account not found' });
+
+  const { uids, folder, action, target, flags } = req.body;
+  if (!Array.isArray(uids) || uids.length === 0) {
+    return res.status(400).json({ error: 'uids must be non-empty array' });
+  }
+  const folderPath = folder || 'INBOX';
+  const errors = [];
+
+  for (const uid of uids) {
+    try {
+      const u = parseInt(uid);
+      if (action === 'delete') await imap.deleteMessage(account, folderPath, u);
+      else if (action === 'move') await imap.moveMessage(account, folderPath, u, target);
+      else if (action === 'flag') await imap.setFlags(account, folderPath, u, flags || ['\\Seen'], 'add');
+      else if (action === 'unflag') await imap.setFlags(account, folderPath, u, flags || ['\\Seen'], 'remove');
+      else if (action === 'spam') {
+        const junk = await imap.getJunkFolder(account);
+        await imap.moveMessage(account, folderPath, u, junk);
+      }
+    } catch (err) {
+      errors.push({ uid, error: err.message });
+    }
+  }
+  res.json({ success: errors.length === 0, errors });
+});
+
+// ─── Drafts (auto-save) ──────────────────────────────────────────────────
+router.post('/:accountId(\\d+)/draft', upload.array('attachments', 10), async (req, res) => {
+  const account = getUserAccount(req.params.accountId, req.user.id);
+  if (!account) return res.status(404).json({ error: 'Account not found' });
+
+  const { to, cc, bcc, subject, text, html, inReplyTo, references, replaceUid } = req.body;
+
+  try {
+    const raw = await smtpClient.buildRawDraft(account, {
+      to: to || '',
+      cc, bcc, subject, text, html, inReplyTo, references,
+      attachments: req.files || []
+    });
+    const result = await imap.appendDraft(account, raw);
+
+    if (replaceUid) {
+      const draftsFolder = result.folder;
+      try { await imap.expungeMessage(account, draftsFolder, parseInt(replaceUid)); } catch (e) { /* ignore */ }
+    }
+
+    res.json({ success: true, folder: result.folder, uid: result.uid });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ─── Unified inbox (across all accounts) ─────────────────────────────────
+router.get('/unified/inbox', async (req, res) => {
+  const accounts = db.prepare('SELECT * FROM email_accounts WHERE user_id = ?').all(req.user.id);
+  if (accounts.length === 0) return res.json({ messages: [], total: 0 });
+
+  const pageSize = Math.min(parseInt(req.query.pageSize) || 50, 100);
+  const all = [];
+  const errors = [];
+
+  await Promise.all(accounts.map(async (acc) => {
+    try {
+      const result = await imap.fetchMessages(acc, 'INBOX', { page: 1, pageSize });
+      result.messages.forEach((m) => {
+        all.push({ ...m, accountId: acc.id, accountName: acc.name, accountEmail: acc.email });
+      });
+    } catch (err) {
+      errors.push({ accountId: acc.id, error: err.message });
+    }
+  }));
+
+  all.sort((a, b) => {
+    const da = a.date ? new Date(a.date).getTime() : 0;
+    const db_ = b.date ? new Date(b.date).getTime() : 0;
+    return db_ - da;
+  });
+
+  res.json({ messages: all.slice(0, pageSize), total: all.length, errors });
+});
+
 module.exports = router;

@@ -81,4 +81,9 @@ async function testConnection(config) {
   }
 }
 
-module.exports = { sendMail, testConnection, createTransporter };
+async function buildRawDraft(account, mailOptions) {
+  const message = buildMessage(account, mailOptions);
+  return await buildRawMime(message);
+}
+
+module.exports = { sendMail, testConnection, createTransporter, buildRawDraft };

@@ -278,6 +278,38 @@ async function getSentFolder(account) {
   return await findSpecialFolder(client, 'Sent') || 'Sent';
 }
 
+async function getDraftsFolder(account) {
+  const client = await getClient(account);
+  return await findSpecialFolder(client, 'Drafts') || 'Drafts';
+}
+
+async function getJunkFolder(account) {
+  const client = await getClient(account);
+  return await findSpecialFolder(client, 'Junk') || 'Junk';
+}
+
+async function expungeMessage(account, folderPath, uid) {
+  const client = await getClient(account);
+  const lock = await client.getMailboxLock(folderPath);
+  try {
+    await client.messageFlagsAdd(String(uid), ['\\Deleted'], { uid: true });
+    try { await client.messageDelete(String(uid), { uid: true }); } catch (e) { /* ignore */ }
+  } finally {
+    lock.release();
+  }
+}
+
+async function appendDraft(account, rawMessage) {
+  const client = await getClient(account);
+  const draftsPath = await findSpecialFolder(client, 'Drafts') || 'Drafts';
+  try {
+    const res = await client.append(draftsPath, rawMessage, ['\\Draft', '\\Seen']);
+    return { folder: draftsPath, uid: res?.uid || null };
+  } catch (e) {
+    throw new Error('Failed to save draft: ' + e.message);
+  }
+}
+
 async function createFolder(account, folderPath) {
   const client = await getClient(account);
   await client.mailboxCreate(folderPath);
@@ -363,8 +395,12 @@ module.exports = {
   setFlags,
   moveMessage,
   deleteMessage,
+  expungeMessage,
   appendMessage,
+  appendDraft,
   getSentFolder,
+  getDraftsFolder,
+  getJunkFolder,
   createFolder,
   deleteFolder,
   getFolderStatus,

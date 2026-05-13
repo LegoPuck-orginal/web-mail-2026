@@ -243,6 +243,282 @@
   border: 1px solid var(--border-subtle); background: var(--bg-secondary);
 }
 
+/* ── Bulk toolbar / selection / threading ─────────────────────────────── */
+.bulk-toolbar {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); width: 100%;
+  background: linear-gradient(90deg, rgba(255,107,0,0.12), rgba(255,107,0,0.04));
+  border-radius: var(--radius-md);
+  animation: fadeIn var(--duration-fast);
+}
+.bulk-count {
+  font-size: var(--text-sm); font-weight: 600; color: var(--text-primary);
+}
+.message-item {
+  display: flex; align-items: stretch;
+}
+.message-item.selected {
+  background: rgba(255,107,0,0.10);
+  border-left: 3px solid var(--accent-primary);
+}
+.message-item-checkbox {
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 var(--space-2); cursor: pointer; opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.message-item:hover .message-item-checkbox,
+.message-item.selected .message-item-checkbox {
+  opacity: 1;
+}
+.message-item-checkbox input[type=checkbox] {
+  cursor: pointer;
+}
+.message-item-content {
+  flex: 1; min-width: 0;
+}
+.btn-icon.active {
+  color: var(--accent-primary);
+  background: rgba(255,107,0,0.1);
+}
+.thread-block {
+  margin-bottom: 1px;
+}
+.thread-block.expanded .thread-head {
+  background: var(--bg-tertiary);
+}
+.thread-child {
+  padding-left: var(--space-8) !important;
+  background: var(--bg-primary);
+  font-size: 0.92em;
+}
+.thread-count {
+  display: inline-block; padding: 1px 6px;
+  background: var(--accent-primary); color: #fff;
+  border-radius: 10px; font-size: 10px; font-weight: 600;
+  margin-left: 4px;
+}
+
+/* ── Tracking-pixel banner ───────────────────────────────────────────── */
+.tracking-banner {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(255,107,0,0.08);
+  border: 1px solid rgba(255,107,0,0.25);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm); color: var(--text-secondary);
+}
+.tracking-banner strong { color: var(--text-primary); }
+
+/* ── Compose: rich-text editor ───────────────────────────────────────── */
+.rt-toolbar {
+  display: flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-tertiary);
+}
+.rt-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border: none; background: transparent;
+  border-radius: var(--radius-sm); cursor: pointer; color: var(--text-secondary);
+  transition: all var(--duration-fast);
+}
+.rt-btn:hover { background: var(--bg-hover); color: var(--accent-primary); }
+.rt-sep {
+  width: 1px; height: 18px; background: var(--border-subtle); margin: 0 var(--space-1);
+}
+.compose-editor[contenteditable="true"] {
+  min-height: 220px; padding: var(--space-3) var(--space-4);
+  outline: none; line-height: 1.6;
+  font-family: var(--font-sans); font-size: 14px;
+  color: var(--text-primary);
+  overflow-y: auto;
+}
+.compose-editor[contenteditable="true"]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--text-tertiary);
+}
+.compose-status {
+  font-size: var(--text-xs); color: var(--text-tertiary);
+  margin-left: var(--space-2);
+}
+
+/* ── Autocomplete dropdown ───────────────────────────────────────────── */
+.recipient-field { position: relative; }
+.ac-dropdown {
+  display: none; position: absolute; top: 100%; left: 80px; right: var(--space-3);
+  background: var(--bg-secondary); border: 1px solid var(--border-default);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lg);
+  max-height: 240px; overflow-y: auto; z-index: 100; margin-top: 2px;
+}
+.ac-item {
+  padding: var(--space-2) var(--space-3); cursor: pointer;
+  transition: background var(--duration-fast);
+}
+.ac-item:hover, .ac-item.active { background: var(--bg-hover); }
+.ac-name { font-size: var(--text-sm); color: var(--text-primary); }
+.ac-email { font-size: var(--text-xs); color: var(--text-tertiary); }
+
+/* ── Content panel (used by contacts/filters/scheduled/unified) ───────── */
+.content-panel {
+  flex: 1; padding: var(--space-6); overflow-y: auto;
+  background: var(--bg-primary);
+}
+.content-toolbar {
+  display: flex; align-items: center; gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.input-plain {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: var(--bg-tertiary); color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+.alert-warning {
+  padding: var(--space-3) var(--space-4); margin-bottom: var(--space-3);
+  background: rgba(255,193,7,0.10); border: 1px solid rgba(255,193,7,0.4);
+  border-radius: var(--radius-md); color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+
+/* ── Contacts ────────────────────────────────────────────────────────── */
+.contact-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); background: var(--bg-secondary);
+  margin-bottom: var(--space-2);
+}
+.contact-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, #ff6b00, #ff8c38);
+  color: #fff; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; flex: 0 0 36px;
+}
+.contact-info { flex: 1; min-width: 0; }
+.contact-name { font-weight: 600; color: var(--text-primary); }
+.contact-email { font-size: var(--text-xs); color: var(--text-tertiary); }
+.contact-phone { font-size: var(--text-sm); color: var(--text-secondary); }
+.contact-actions { display: flex; gap: var(--space-1); }
+.picker-list {
+  max-height: 40vh; overflow-y: auto;
+  border: 1px solid var(--border-subtle); border-radius: var(--radius-md);
+}
+.picker-row {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); cursor: pointer;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.picker-row:hover { background: var(--bg-hover); }
+.picker-row:last-child { border-bottom: 0; }
+
+.form-grid {
+  display: grid; gap: var(--space-3);
+}
+.form-grid label {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  font-size: var(--text-sm); color: var(--text-secondary);
+}
+.form-grid input, .form-grid textarea, .form-grid select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  background: var(--bg-tertiary); color: var(--text-primary);
+  font-size: var(--text-sm); font-family: inherit;
+}
+.form-grid input:focus, .form-grid textarea:focus, .form-grid select:focus {
+  outline: none; border-color: var(--accent-primary);
+}
+
+/* ── Filters ─────────────────────────────────────────────────────────── */
+.filter-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); background: var(--bg-secondary);
+  margin-bottom: var(--space-2);
+}
+.filter-info { flex: 1; min-width: 0; }
+.filter-name { font-weight: 600; color: var(--text-primary); }
+.filter-meta { font-size: var(--text-xs); color: var(--text-tertiary); }
+.switch {
+  position: relative; display: inline-block; width: 36px; height: 20px;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch span {
+  position: absolute; cursor: pointer; inset: 0;
+  background: var(--bg-tertiary); border-radius: 20px;
+  transition: var(--duration-fast);
+}
+.switch span::before {
+  position: absolute; content: ""; height: 14px; width: 14px;
+  left: 3px; top: 3px; background: #fff; border-radius: 50%;
+  transition: var(--duration-fast);
+}
+.switch input:checked + span { background: var(--accent-primary); }
+.switch input:checked + span::before { transform: translateX(16px); }
+
+/* ── Scheduled mails ─────────────────────────────────────────────────── */
+.scheduled-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-3); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); background: var(--bg-secondary);
+  margin-bottom: var(--space-2);
+}
+.scheduled-info { flex: 1; min-width: 0; }
+.scheduled-subject { font-weight: 600; color: var(--text-primary); }
+.scheduled-meta { font-size: var(--text-xs); color: var(--text-tertiary); }
+.scheduled-error { font-size: var(--text-xs); color: var(--error); margin-top: 2px; }
+.scheduled-status {
+  flex: 0 0 90px; padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md); font-size: var(--text-xs); font-weight: 600;
+  text-align: center; text-transform: uppercase;
+}
+.status-pending { background: rgba(255,193,7,0.15); color: #ffc107; }
+.status-sent { background: rgba(0,200,83,0.15); color: #00c853; }
+.status-failed { background: rgba(229,57,53,0.15); color: var(--error); }
+.status-cancelled { background: rgba(150,150,150,0.15); color: var(--text-tertiary); }
+
+/* ── Account pill (unified inbox) ────────────────────────────────────── */
+.account-pill {
+  display: inline-block; padding: 1px 8px;
+  background: rgba(255,107,0,0.10); color: var(--accent-primary);
+  border-radius: 10px; font-size: 10px; font-weight: 600;
+}
+
+/* ── Shortcuts modal ─────────────────────────────────────────────────── */
+.shortcuts-table {
+  width: 100%; border-collapse: collapse; font-size: var(--text-sm);
+}
+.shortcuts-table td {
+  padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border-subtle);
+}
+.shortcuts-table td:first-child { width: 130px; text-align: right; }
+.shortcuts-table kbd {
+  display: inline-block; padding: 2px 8px;
+  background: var(--bg-tertiary); border: 1px solid var(--border-default);
+  border-radius: 4px; font-family: monospace; font-size: 11px;
+  color: var(--text-primary);
+}
+
+/* ── PGP manager ─────────────────────────────────────────────────────── */
+.pgp-manager details {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md); background: var(--bg-tertiary);
+}
+.pgp-manager details summary {
+  font-weight: 600; cursor: pointer; user-select: none;
+}
+.pgp-manager textarea {
+  background: var(--bg-primary); color: var(--text-primary);
+  border: 1px solid var(--border-default); border-radius: var(--radius-md);
+  padding: var(--space-2);
+}
+.pgp-status {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3); margin-bottom: var(--space-3);
+  background: var(--bg-tertiary); border-radius: var(--radius-md);
+  font-size: var(--text-sm); color: var(--text-secondary);
+}
+
 /* ── Compose Window ──────────────────────────────────────────────────── */
 .compose-overlay {
   position: fixed; top: 0; left: 0; right: 0; bottom: 0;

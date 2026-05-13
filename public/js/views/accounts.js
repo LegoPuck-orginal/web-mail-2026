@@ -53,6 +53,7 @@ const AccountsView = {
             <div style="display:flex;gap:var(--space-2)">
               ${a.is_default ? '<span class="badge badge-active">Standard</span>' : ''}
               <button class="btn btn-sm btn-ghost" data-test="${a.id}">${Icon('plug', { size: 14 })} <span>Testen</span></button>
+              <button class="btn btn-sm btn-ghost" data-signature="${a.id}" title="Signatur">${Icon('edit', { size: 14 })} <span>Signatur</span></button>
               <button class="btn btn-sm btn-ghost" data-edit="${a.id}" title="Bearbeiten">${Icon('edit', { size: 14 })}</button>
               <button class="btn btn-sm btn-ghost" data-delete="${a.id}" title="Löschen" style="color:var(--error)">${Icon('trash', { size: 14 })}</button>
             </div>
@@ -104,6 +105,51 @@ const AccountsView = {
     });
     el.querySelectorAll('[data-edit]').forEach(btn => {
       btn.onclick = () => this.showAddForm(this.accounts.find(a => a.id == btn.dataset.edit));
+    });
+    el.querySelectorAll('[data-signature]').forEach(btn => {
+      btn.onclick = () => this.showSignatureModal(this.accounts.find(a => a.id == btn.dataset.signature));
+    });
+  },
+
+  showSignatureModal(account) {
+    if (!account) return;
+    const container = document.createElement('div');
+    container.innerHTML = `
+      <p style="color:var(--text-secondary);font-size:var(--text-sm);margin-bottom:var(--space-3)">
+        Signatur für <strong>${this.esc(account.email)}</strong> — wird beim Verfassen automatisch angefügt.
+      </p>
+      <div class="rt-toolbar" style="margin-bottom:var(--space-2)">
+        <button class="rt-btn" type="button" data-cmd="bold" title="Fett">${Icon('bold', { size: 14 })}</button>
+        <button class="rt-btn" type="button" data-cmd="italic" title="Kursiv">${Icon('italic', { size: 14 })}</button>
+        <button class="rt-btn" type="button" data-cmd="underline" title="Unterstrichen">${Icon('underline', { size: 14 })}</button>
+        <button class="rt-btn" type="button" data-cmd="createLink" title="Link">${Icon('link', { size: 14 })}</button>
+      </div>
+      <div id="sig-editor" class="compose-editor" contenteditable="true" style="min-height:160px;padding:var(--space-3);border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-primary)">${account.signature_html || (account.signature || '').replace(/\n/g, '<br>')}</div>
+    `;
+    container.querySelectorAll('.rt-btn').forEach((b) => {
+      b.onclick = () => {
+        const cmd = b.dataset.cmd;
+        if (cmd === 'createLink') {
+          const url = prompt('URL:');
+          if (url) document.execCommand('createLink', false, url);
+        } else document.execCommand(cmd, false, null);
+        container.querySelector('#sig-editor')?.focus();
+      };
+    });
+
+    Modal.show({
+      title: 'Signatur',
+      content: container,
+      confirmText: 'Speichern',
+      onConfirm: async () => {
+        const html = container.querySelector('#sig-editor').innerHTML;
+        const text = container.querySelector('#sig-editor').innerText;
+        try {
+          await API.updateSignature(account.id, text, html);
+          Toast.success('Signatur gespeichert');
+          await this.loadAccounts();
+        } catch (err) { Toast.error(err.message); }
+      }
     });
   },
 

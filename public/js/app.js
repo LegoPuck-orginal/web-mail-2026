@@ -14,6 +14,10 @@ const App = {
     '/accounts': () => AccountsView.render(),
     '/admin': () => AdminView.render(),
     '/dashboard': () => DashboardView.render(),
+    '/contacts': () => ContactsView.render(),
+    '/filters': () => FiltersView.render(),
+    '/scheduled': () => ScheduledView.render(),
+    '/unified': () => UnifiedView.render(),
   },
 
   async init() {

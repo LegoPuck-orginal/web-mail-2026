@@ -102,7 +102,7 @@ printf "\n  ${B}✨ Feature Checks${R}\n"
 
 # Image support in emails
 test_feature "Images in emails (sanitizeHtml)" \
-  "grep -q 'sanitizeHtml(html)' $SCRIPT_DIR/public/js/views/inbox.js && grep -q 'img +=' $SCRIPT_DIR/public/js/views/inbox.js"
+  "grep -q 'sanitizeHtml(html' $SCRIPT_DIR/public/js/views/inbox.js && grep -q 'img +=' $SCRIPT_DIR/public/js/views/inbox.js"
 
 # File icons
 test_feature "File type icons (getFileIcon)" \
@@ -151,6 +151,80 @@ test_feature "PDF viewer CSS" \
 
 test_feature "Eye + download icons in icons.js" \
   "grep -q 'eye:' $SCRIPT_DIR/public/js/icons.js && grep -q 'download:' $SCRIPT_DIR/public/js/icons.js"
+
+# ────────── Big-bang feature wave ──────────
+test_feature "DB: contacts table" "grep -q 'CREATE TABLE IF NOT EXISTS contacts' $SCRIPT_DIR/server/db.js"
+test_feature "DB: filters table" "grep -q 'CREATE TABLE IF NOT EXISTS filters' $SCRIPT_DIR/server/db.js"
+test_feature "DB: scheduled_mails table" "grep -q 'CREATE TABLE IF NOT EXISTS scheduled_mails' $SCRIPT_DIR/server/db.js"
+test_feature "DB: signature column on accounts" "grep -q 'ADD COLUMN signature' $SCRIPT_DIR/server/db.js"
+
+test_feature "Route file: contacts.js" "[[ -f $SCRIPT_DIR/server/routes/contacts.js ]]"
+test_feature "Route file: filters.js" "[[ -f $SCRIPT_DIR/server/routes/filters.js ]]"
+test_feature "Route file: scheduled.js" "[[ -f $SCRIPT_DIR/server/routes/scheduled.js ]]"
+
+test_feature "Routes wired in index.js" \
+  "grep -q '/api/contacts' $SCRIPT_DIR/server/index.js && grep -q '/api/filters' $SCRIPT_DIR/server/index.js && grep -q '/api/scheduled' $SCRIPT_DIR/server/index.js"
+
+test_feature "Bulk endpoint in mail.js" "grep -q '/bulk' $SCRIPT_DIR/server/routes/mail.js"
+test_feature "Draft endpoint in mail.js" "grep -q '/draft' $SCRIPT_DIR/server/routes/mail.js"
+test_feature "Unified inbox endpoint" "grep -q '/unified/inbox' $SCRIPT_DIR/server/routes/mail.js"
+test_feature "Signature endpoint on accounts" "grep -q '/signature' $SCRIPT_DIR/server/routes/accounts.js"
+
+test_feature "IMAP appendDraft + getDraftsFolder + getJunkFolder" \
+  "grep -q 'appendDraft' $SCRIPT_DIR/server/imap.js && grep -q 'getDraftsFolder' $SCRIPT_DIR/server/imap.js && grep -q 'getJunkFolder' $SCRIPT_DIR/server/imap.js"
+
+test_feature "SMTP buildRawDraft exported" "grep -q 'buildRawDraft' $SCRIPT_DIR/server/smtp.js"
+
+test_feature "API: bulkAction + saveDraft + getUnifiedInbox" \
+  "grep -q 'bulkAction' $SCRIPT_DIR/public/js/api.js && grep -q 'saveDraft' $SCRIPT_DIR/public/js/api.js && grep -q 'getUnifiedInbox' $SCRIPT_DIR/public/js/api.js"
+
+test_feature "API: contacts + filters + scheduled" \
+  "grep -q 'getContacts' $SCRIPT_DIR/public/js/api.js && grep -q 'getFilters' $SCRIPT_DIR/public/js/api.js && grep -q 'scheduleMail' $SCRIPT_DIR/public/js/api.js"
+
+test_feature "View: contacts.js" "[[ -f $SCRIPT_DIR/public/js/views/contacts.js ]]"
+test_feature "View: unified.js" "[[ -f $SCRIPT_DIR/public/js/views/unified.js ]]"
+test_feature "View: filters.js" "[[ -f $SCRIPT_DIR/public/js/views/filters.js ]]"
+test_feature "View: scheduled.js" "[[ -f $SCRIPT_DIR/public/js/views/scheduled.js ]]"
+
+test_feature "PGP helper present" "[[ -f $SCRIPT_DIR/public/js/pgp.js ]] && grep -q 'openpgp' $SCRIPT_DIR/public/js/pgp.js"
+
+test_feature "Rich-text editor: contenteditable + toolbar" \
+  "grep -q 'contenteditable=\"true\"' $SCRIPT_DIR/public/js/views/compose.js && grep -q 'rt-toolbar' $SCRIPT_DIR/public/js/views/compose.js"
+
+test_feature "Auto-save drafts (saveDraft loop)" \
+  "grep -q 'saveDraft' $SCRIPT_DIR/public/js/views/compose.js && grep -q 'startAutoSave' $SCRIPT_DIR/public/js/views/compose.js"
+
+test_feature "Recipient autocomplete (attachAutocomplete)" \
+  "grep -q 'attachAutocomplete' $SCRIPT_DIR/public/js/views/compose.js"
+
+test_feature "Scheduled-send button in compose" \
+  "grep -q 'compose-schedule' $SCRIPT_DIR/public/js/views/compose.js"
+
+test_feature "Bulk toolbar + selection in inbox" \
+  "grep -q 'bulk-toolbar' $SCRIPT_DIR/public/css/components.css && grep -q 'bulkAction' $SCRIPT_DIR/public/js/views/inbox.js"
+
+test_feature "Spam button in reader" "grep -q 'reader-spam' $SCRIPT_DIR/public/js/views/inbox.js"
+
+test_feature "Tracking-pixel block (blockRemoteImages)" \
+  "grep -q 'blockRemoteImages' $SCRIPT_DIR/public/js/views/inbox.js"
+
+test_feature "Conversation threading (buildThreads)" \
+  "grep -q 'buildThreads' $SCRIPT_DIR/public/js/views/inbox.js && grep -q 'renderThreadedList' $SCRIPT_DIR/public/js/views/inbox.js"
+
+test_feature "Extended shortcuts (a/f/e/u/!/x//?)" \
+  "grep -q \"e.key === 'a'\" $SCRIPT_DIR/public/js/views/inbox.js && grep -q \"e.key === 'f'\" $SCRIPT_DIR/public/js/views/inbox.js && grep -q 'showShortcutsHelp' $SCRIPT_DIR/public/js/views/inbox.js"
+
+test_feature "App routes for new views" \
+  "grep -q \"'/contacts'\" $SCRIPT_DIR/public/js/app.js && grep -q \"'/filters'\" $SCRIPT_DIR/public/js/app.js && grep -q \"'/scheduled'\" $SCRIPT_DIR/public/js/app.js && grep -q \"'/unified'\" $SCRIPT_DIR/public/js/app.js"
+
+test_feature "PWA manifest present" "[[ -f $SCRIPT_DIR/public/manifest.webmanifest ]]"
+test_feature "Service worker present" "[[ -f $SCRIPT_DIR/public/sw.js ]]"
+test_feature "PWA icons present" "[[ -f $SCRIPT_DIR/public/icons/icon-192.svg && -f $SCRIPT_DIR/public/icons/icon-512.svg ]]"
+test_feature "Service worker registration in index.html" "grep -q 'serviceWorker.register' $SCRIPT_DIR/public/index.html"
+test_feature "Manifest linked in index.html" "grep -q 'manifest.webmanifest' $SCRIPT_DIR/public/index.html"
+
+test_feature "Signature modal in accounts view" \
+  "grep -q 'showSignatureModal' $SCRIPT_DIR/public/js/views/accounts.js && grep -q 'data-signature' $SCRIPT_DIR/public/js/views/accounts.js"
 
 # ══════════════════════════════════════════════════════════════
 printf "\n  ${B}📋 Code Quality${R}\n"

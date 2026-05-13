@@ -101,6 +101,9 @@ app.use('/api/admin', require('./routes/admin'));
 app.use('/api/accounts', require('./routes/accounts'));
 app.use('/api/mail', require('./routes/mail'));
 app.use('/api/labels', require('./routes/labels'));
+app.use('/api/contacts', require('./routes/contacts'));
+app.use('/api/filters', require('./routes/filters'));
+app.use('/api/scheduled', require('./routes/scheduled'));
 
 // ─── Static Files ────────────────────────────────────────────────────────────
 

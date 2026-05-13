@@ -103,5 +103,46 @@ const API = {
   getLabels() { return this.request('/api/labels'); },
   createLabel(data) { return this.request('/api/labels', { method: 'POST', body: data }); },
   updateLabel(id, data) { return this.request(`/api/labels/${id}`, { method: 'PUT', body: data }); },
-  deleteLabel(id) { return this.request(`/api/labels/${id}`, { method: 'DELETE' }); }
+  deleteLabel(id) { return this.request(`/api/labels/${id}`, { method: 'DELETE' }); },
+
+  // Bulk / spam / drafts
+  bulkAction(accountId, payload) {
+    return this.request(`/api/mail/${accountId}/bulk`, { method: 'POST', body: payload });
+  },
+  saveDraft(accountId, formData) {
+    return this.request(`/api/mail/${accountId}/draft`, { method: 'POST', body: formData });
+  },
+  getUnifiedInbox() {
+    return this.request('/api/mail/unified/inbox');
+  },
+
+  // Account signature
+  updateSignature(accountId, signature, signature_html) {
+    return this.request(`/api/accounts/${accountId}/signature`, {
+      method: 'PUT', body: { signature, signature_html }
+    });
+  },
+
+  // Contacts
+  getContacts(q) {
+    return this.request('/api/contacts' + (q ? `?q=${encodeURIComponent(q)}` : ''));
+  },
+  createContact(data) { return this.request('/api/contacts', { method: 'POST', body: data }); },
+  updateContact(id, data) { return this.request(`/api/contacts/${id}`, { method: 'PUT', body: data }); },
+  deleteContact(id) { return this.request(`/api/contacts/${id}`, { method: 'DELETE' }); },
+  touchContacts(emails) { return this.request('/api/contacts/touch', { method: 'POST', body: { emails } }); },
+
+  // Filters
+  getFilters() { return this.request('/api/filters'); },
+  createFilter(data) { return this.request('/api/filters', { method: 'POST', body: data }); },
+  updateFilter(id, data) { return this.request(`/api/filters/${id}`, { method: 'PUT', body: data }); },
+  deleteFilter(id) { return this.request(`/api/filters/${id}`, { method: 'DELETE' }); },
+  runFilters(accountId, folder) {
+    return this.request(`/api/filters/run/${accountId}`, { method: 'POST', body: { folder } });
+  },
+
+  // Scheduled
+  getScheduled() { return this.request('/api/scheduled'); },
+  scheduleMail(data) { return this.request('/api/scheduled', { method: 'POST', body: data }); },
+  cancelScheduled(id) { return this.request(`/api/scheduled/${id}`, { method: 'DELETE' }); }
 };

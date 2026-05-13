@@ -11,7 +11,7 @@ router.use(requireAuth);
 // List all email accounts for current user
 router.get('/', (req, res) => {
   const accounts = db.prepare(
-    'SELECT id, name, email, imap_host, imap_port, imap_tls, smtp_host, smtp_port, smtp_tls, username, is_default, created_at FROM email_accounts WHERE user_id = ?'
+    'SELECT id, name, email, imap_host, imap_port, imap_tls, smtp_host, smtp_port, smtp_tls, username, is_default, signature, signature_html, created_at FROM email_accounts WHERE user_id = ?'
   ).all(req.user.id);
   res.json(accounts);
 });
@@ -131,10 +131,21 @@ router.post('/test-connection', async (req, res) => {
 // Get single account
 router.get('/:id(\\d+)', (req, res) => {
   const account = db.prepare(
-    'SELECT id, name, email, imap_host, imap_port, imap_tls, smtp_host, smtp_port, smtp_tls, username, is_default, created_at FROM email_accounts WHERE id = ? AND user_id = ?'
+    'SELECT id, name, email, imap_host, imap_port, imap_tls, smtp_host, smtp_port, smtp_tls, username, is_default, signature, signature_html, created_at FROM email_accounts WHERE id = ? AND user_id = ?'
   ).get(req.params.id, req.user.id);
   if (!account) return res.status(404).json({ error: 'Account not found' });
   res.json(account);
+});
+
+// Update signature only
+router.put('/:id(\\d+)/signature', (req, res) => {
+  const id = parseInt(req.params.id);
+  const acc = db.prepare('SELECT id FROM email_accounts WHERE id = ? AND user_id = ?').get(id, req.user.id);
+  if (!acc) return res.status(404).json({ error: 'Account not found' });
+  const { signature, signature_html } = req.body;
+  db.prepare('UPDATE email_accounts SET signature = ?, signature_html = ? WHERE id = ? AND user_id = ?')
+    .run(signature ?? null, signature_html ?? null, id, req.user.id);
+  res.json({ success: true });
 });
 
 // Create new email account

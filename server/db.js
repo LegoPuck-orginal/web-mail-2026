@@ -69,9 +69,75 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
+  CREATE TABLE IF NOT EXISTS contacts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    name TEXT,
+    email TEXT NOT NULL,
+    phone TEXT,
+    notes TEXT,
+    use_count INTEGER NOT NULL DEFAULT 0,
+    last_used DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    UNIQUE(user_id, email)
+  );
+
+  CREATE TABLE IF NOT EXISTS filters (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    account_id INTEGER,
+    name TEXT NOT NULL,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    match_type TEXT NOT NULL DEFAULT 'all' CHECK(match_type IN ('all','any')),
+    conditions TEXT NOT NULL,
+    actions TEXT NOT NULL,
+    priority INTEGER NOT NULL DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (account_id) REFERENCES email_accounts(id) ON DELETE CASCADE
+  );
+
+  CREATE TABLE IF NOT EXISTS scheduled_mails (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    account_id INTEGER NOT NULL,
+    send_at DATETIME NOT NULL,
+    to_addr TEXT NOT NULL,
+    cc_addr TEXT,
+    bcc_addr TEXT,
+    subject TEXT,
+    body_text TEXT,
+    body_html TEXT,
+    in_reply_to TEXT,
+    msg_references TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','sent','failed','cancelled')),
+    last_error TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    sent_at DATETIME,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (account_id) REFERENCES email_accounts(id) ON DELETE CASCADE
+  );
+
   CREATE INDEX IF NOT EXISTS idx_email_accounts_user ON email_accounts(user_id);
   CREATE INDEX IF NOT EXISTS idx_labels_user ON labels(user_id);
   CREATE INDEX IF NOT EXISTS idx_users_oidc ON users(oidc_sub, oidc_issuer);
+  CREATE INDEX IF NOT EXISTS idx_contacts_user ON contacts(user_id);
+  CREATE INDEX IF NOT EXISTS idx_contacts_email ON contacts(user_id, email);
+  CREATE INDEX IF NOT EXISTS idx_filters_user ON filters(user_id);
+  CREATE INDEX IF NOT EXISTS idx_scheduled_pending ON scheduled_mails(status, send_at);
 `);
+
+function columnExists(table, column) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  return cols.some((c) => c.name === column);
+}
+
+if (!columnExists('email_accounts', 'signature')) {
+  db.exec("ALTER TABLE email_accounts ADD COLUMN signature TEXT");
+}
+if (!columnExists('email_accounts', 'signature_html')) {
+  db.exec("ALTER TABLE email_accounts ADD COLUMN signature_html TEXT");
+}
 
 module.exports = db;

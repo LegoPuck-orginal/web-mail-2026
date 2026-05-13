@@ -31,9 +31,44 @@ A modern, beautiful web-based email client with dark theme, custom SVG icon syst
 ### 🎯 New Features (May 2026)
 - **Images in Emails** — Display inline images and img tags
 - **File Type Icons** — PDF, audio, video, document icons for attachments
+- **PDF & Image Inline Preview** — Click-to-zoom modal viewer with embedded PDF iframe
 - **Mailbox Dashboard** — Summary view with statistics across all accounts
 - **Enhanced Email List** — Better UI with animations and visual polish
 - **Auto-Refresh** — Toast notifications when new emails arrive
+
+### ✍️ Compose & Send
+- **Rich-Text Editor** — Bold, italic, underline, lists, links via contenteditable toolbar
+- **Auto-Save Drafts** — Every 30s during composition, saved via IMAP APPEND to the Drafts folder
+- **Per-Account Signatures** — HTML signature stored per account; appended automatically
+- **Recipient Autocomplete** — Suggestions from contacts table and prior recipients
+- **Scheduled Send** — Pick a future date/time; background ticker dispatches due mails every 30s
+- **Attachment Upload** — Drag any file (or use the button) into the compose window
+
+### 🗂️ Organisation
+- **Bulk Actions** — Checkboxes per row; bulk delete/move/spam/read/unread/star
+- **Spam Button** — Mark current or selected mails as spam (moves to Junk folder)
+- **Conversation Threading** — Group replies by normalized subject; toggle in toolbar
+- **Filters & Rules** — Conditions on From/To/Subject; actions: move/flag/markRead/delete; per-account or global; manual run
+
+### 📓 Contacts & Integration
+- **Address Book** — CRUD UI under `/contacts` with name/email/phone/notes
+- **Auto-Capture** — Every sent recipient is upserted into contacts with a use counter
+- **Autocomplete in Compose** — Suggestions from contacts in To/CC/BCC
+- **Unified Inbox** — `/unified` aggregates the INBOX of every account in one chronological list
+
+### 🛡️ Privacy
+- **Tracking-Pixel Blocking** — External `<img>` from http(s) URLs blocked by default; banner + “Load images” button
+- **HTML Sanitization** — Strips scripts, iframes, event handlers, dangerous URLs; preserves layout
+- **iframe Sandboxing** — Email body always rendered in a sandboxed iframe (`allow-same-origin` only)
+- **PGP/GPG (browser-side)** — OpenPGP.js, ECC keys (curve25519); generate, import/export, encrypt+sign or decrypt; keys live in localStorage only
+
+### 🖥️ UI/UX
+- **Keyboard Shortcuts** — `j`/`k` navigate · `c` compose · `r` reply · `a` reply-all · `f` forward · `s` star · `u` unread · `e` archive · `!` spam · `Del`/`#` delete · `x` select · `/` search · `g i`/`g s`/`g d`/`g t` go to folder · `?` help overlay
+- **PWA Support** — Web App Manifest + service worker; install on desktop/mobile; cached app shell for resilient navigation (live data still requires network)
+- **Dark Theme Only** — Eye-friendly throughout
+
+### 🤔 Deferred (not in this release)
+- **CardDAV Sync** — Two-way sync with Nextcloud/Apple/etc. requires implementing the WebDAV/CardDAV protocol stack and conflict resolution. Tracked for a future release; for now use the local address book or import VCF manually.
 
 ## 🚀 Quick Start
 
