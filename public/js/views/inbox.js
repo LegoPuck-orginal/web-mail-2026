@@ -694,37 +694,42 @@ const InboxView = {
       });
     }
 
-    const iframe = document.createElement('iframe');
-    iframe.sandbox = 'allow-same-origin';
-    iframe.style.cssText = 'width:100%;border:none;min-height:300px;background:transparent';
-    bodyEl.appendChild(iframe);
-    iframe.onload = () => {
-      const doc = iframe.contentDocument;
-      if (!doc) return;
-      doc.open();
-      doc.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    const docHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank"><style>
         body{color:#e8e8f0;background:transparent;font-family:Inter,sans-serif;font-size:14px;line-height:1.7;margin:0;padding:0;word-wrap:break-word}
         a{color:#ff8c38}
         img{max-width:100%;height:auto}
-        img.blocked{display:inline-block;background:#1a1a22;border:1px dashed #555;padding:6px 10px;border-radius:6px;color:#9090a8;font-size:11px;font-style:italic;height:auto;min-height:24px;line-height:1.4}
+        .blocked{display:inline-block;background:#1a1a22;border:1px dashed #555;padding:4px 10px;border-radius:6px;color:#9090a8;font-size:11px;font-style:italic;line-height:1.4}
         blockquote{border-left:3px solid #333;margin:8px 0;padding-left:12px;color:#9090a8}
         pre{white-space:pre-wrap;word-wrap:break-word}
         table{max-width:100%}
         *{max-width:100%}
-      </style></head><body>${safeHtml}</body></html>`);
-      doc.close();
+      </style></head><body>${safeHtml}</body></html>`;
+
+    const iframe = document.createElement('iframe');
+    iframe.sandbox = 'allow-same-origin';
+    iframe.style.cssText = 'width:100%;border:none;min-height:300px;background:transparent';
+    iframe.srcdoc = docHtml;
+    bodyEl.appendChild(iframe);
+
+    const onReady = () => {
+      const doc = iframe.contentDocument;
+      if (!doc || !doc.body) return;
       const resize = () => {
         iframe.style.height = Math.max(300, doc.body.scrollHeight + 20) + 'px';
       };
       resize();
-      doc.querySelectorAll('img').forEach(img => {
+      doc.querySelectorAll('img').forEach((img) => {
         if (!img.complete) img.addEventListener('load', resize);
       });
-      doc.querySelectorAll('a').forEach(a => {
+      doc.querySelectorAll('a').forEach((a) => {
         a.setAttribute('target', '_blank');
         a.setAttribute('rel', 'noopener noreferrer');
       });
     };
+    iframe.addEventListener('load', onReady);
+    // Fallback: if load already happened or the browser skipped it for the
+    // srcdoc iframe, run readiness logic after the next paint.
+    setTimeout(() => { try { onReady(); } catch (e) { /* ignore */ } }, 50);
   },
 
   // Strip script tags, event handlers, and dangerous URLs as a defense-in-depth
